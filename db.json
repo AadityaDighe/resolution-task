@@ -1,0 +1,86 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "email": "admin@gmail.com",
+      "password": "U2FsdGVkX1+u1FZz6Pu...",
+      "role": "Admin",
+      "fullName": "Admin",
+      "phone": "9854678954",
+      "dob": "1965-09-12",
+      "gender": "Male",
+      "course": "mcs",
+      "address": "Nashik"
+    },
+    {
+      "id": "2",
+      "fullName": "sakshi",
+      "email": "sakshi@gmail.com",
+      "phone": "8569745632",
+      "dob": "2000-12-20",
+      "gender": "Female",
+      "course": "mcs",
+      "address": "Nashik",
+      "password": "U2FsdGVkX18M/suFZqg+w1Ri4bB9vTNQ/5XCKYIXx9o=",
+      "role": "user"
+    },
+    {
+      "id": "3",
+      "fullName": "Gaurav",
+      "email": "gaurav@gmail.com",
+      "phone": "8745698547",
+      "dob": "2000-01-10",
+      "gender": "Male",
+      "address": "Nashik",
+      "course": "mcs",
+      "password": "U2FsdGVkX1+p+uHEKNOm/YSHqxYoI0RZptv9EfUYrQY=",
+      "role": "user"
+    },
+    {
+      "id": "4",
+      "fullName": "Tanmay",
+      "email": "tanmay123@gmail.com",
+      "phone": "8974563214",
+      "dob": "2000-02-01",
+      "gender": "Male",
+      "course": "mcs",
+      "address": "Nashik",
+      "password": "U2FsdGVkX19C2ART21/mMwS1e0jvH5Bz22IcqzXoFec=",
+      "role": "user"
+    },
+    {
+      "id": "0bd3",
+      "fullName": "Dev",
+      "email": "dev@gmail.com",
+      "phone": "8457965412",
+      "dob": "2000-01-02",
+      "gender": "Female",
+      "course": "mcs",
+      "address": "Nashik",
+      "password": "U2FsdGVkX1+WI/eyy81UPtOklFRs4kL9Zde5+RLsHLg="
+    },
+    {
+      "id": "dff3",
+      "fullName": "Sid",
+      "email": "sid@gmail.com",
+      "phone": "8596745869",
+      "dob": "2000-01-02",
+      "gender": "Male",
+      "course": "BSC",
+      "address": "Nashik",
+      "password": "U2FsdGVkX1+QBCpN105vIA9/Rb89aKSlaoDeMo4dgUs="
+    },
+    {
+      "id": "7d25",
+      "fullName": "AD",
+      "email": "ad@gmail.com",
+      "phone": "7458965874",
+      "dob": "2000-04-05",
+      "gender": "Male",
+      "address": "Nashik",
+      "course": "AGRI",
+      "password": "U2FsdGVkX18nz98pmhkBYwxSuo/OhiXAb9xtAa5Isos=",
+      "role": "user"
+    }
+  ]
+}
