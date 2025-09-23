@@ -3,7 +3,8 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useNavigate } from "react-router-dom";
-import { encryptData } from "../utils/crypto";
+import { encryptData, decryptData } from "../utils/crypto";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 type User = {
     id: number;
@@ -28,15 +29,32 @@ const StudentList: React.FC = () => {
     const [isAddMode, setIsAddMode] = useState(false);
     const [userToDelete, setUserToDelete] = useState<number | null>(null);
     const navigate = useNavigate();
+    const [showPassword, setShowPassword] = useState(false);
 
     const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>();
 
     useEffect(() => {
         fetch("http://localhost:5000/users")
             .then(res => res.json())
-            .then(data => setUsers(data))
+            .then(data => {
+                const decryptedUsers = data.map((u: User) => ({
+                    ...u,
+                    fullName: u.fullName ? decryptData(u.fullName) : "",
+                    phone: u.phone ? decryptData(u.phone) : "",
+                    dob: u.dob ? decryptData(u.dob) : "",
+                    gender: u.gender ? decryptData(u.gender) : "",
+                    course: u.course ? decryptData(u.course) : "",
+                    address: u.address ? decryptData(u.address) : "",
+                    password: u.password ? decryptData(u.password) : "",
+                }));
+
+                const normalUsers = decryptedUsers.filter((u: { role: string; }) => u.role === "user");
+
+                setUsers(normalUsers);
+            })
             .catch(err => console.error(err));
     }, []);
+
 
     const handleEdit = (user: User) => {
         setEditingUser(user);
@@ -63,10 +81,16 @@ const StudentList: React.FC = () => {
     };
 
     const onSubmit: SubmitHandler<FormValues> = (data) => {
-
-        const payload: FormValues & { role: "user" } = {
+        const encryptPayload = {
             ...data,
-            password: isAddMode ? encryptData(data.password) : data.password,
+            fullName: encryptData(data.fullName),
+            phone: encryptData(data.phone),
+            dob: encryptData(data.dob),
+            gender: encryptData(data.gender),
+            course: encryptData(data.course),
+            address: encryptData(data.address),
+            password: encryptData(data.password),
+            email: data.email, // keep email plain
             role: "user",
         };
 
@@ -74,14 +98,23 @@ const StudentList: React.FC = () => {
             fetch("http://localhost:5000/users", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
+                body: JSON.stringify(encryptPayload),
             })
                 .then(res => res.json())
                 .then(newUser => {
-                    setUsers([...users, newUser]);
+                    const decryptedUser = {
+                        ...newUser,
+                        fullName: decryptData(newUser.fullName),
+                        phone: decryptData(newUser.phone),
+                        dob: decryptData(newUser.dob),
+                        gender: decryptData(newUser.gender),
+                        course: decryptData(newUser.course),
+                        address: decryptData(newUser.address),
+                        password: decryptData(newUser.password),
+                    };
+                    setUsers([...users, decryptedUser]);
                     toast.success("Student added successfully!");
 
-                    // Auto-login user if role is "user"
                     if (newUser.role === "user") {
                         localStorage.setItem("loggedInUser", JSON.stringify(newUser));
                     }
@@ -90,15 +123,26 @@ const StudentList: React.FC = () => {
                 })
                 .catch(() => toast.error("Failed to add student"));
         } else if (editingUser) {
+            const updatedUser = { ...editingUser, ...encryptPayload };
 
-            const updatedUser = { ...editingUser, ...payload };
             fetch(`http://localhost:5000/users/${editingUser.id}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(updatedUser),
             })
                 .then(() => {
-                    setUsers(prev => prev.map(u => u.id === editingUser.id ? updatedUser : u));
+                    const decryptedUser = {
+                        ...updatedUser,
+                        fullName: decryptData(updatedUser.fullName),
+                        phone: decryptData(updatedUser.phone),
+                        dob: decryptData(updatedUser.dob),
+                        gender: decryptData(updatedUser.gender),
+                        course: decryptData(updatedUser.course),
+                        address: decryptData(updatedUser.address),
+                        password: decryptData(updatedUser.password),
+                        role: updatedUser.role as "user" | "admin"
+                    };
+                    setUsers(prev => prev.map(u => u.id === editingUser.id ? decryptedUser : u));
                     toast.success("Student updated successfully!");
                     setShowModal(false);
                 })
@@ -154,7 +198,6 @@ const StudentList: React.FC = () => {
                 </div>
             </div>
 
-            {/* Listing */}
             <div className="overflow-x-auto bg-white rounded-xl shadow-lg border border-gray-200">
                 <table className="w-full table-auto">
                     <thead className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
@@ -202,7 +245,6 @@ const StudentList: React.FC = () => {
                 </table>
             </div>
 
-            {/* Add/Edit Modal */}
             {showModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
                     <div className="bg-white rounded-2xl w-11/12 md:w-3/4 lg:w-1/2 p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -278,17 +320,26 @@ const StudentList: React.FC = () => {
                             {isAddMode && (
                                 <div className="">
                                     <label className="text-sm font-semibold text-gray-700">Password</label>
-                                    <input
-                                        type="password"
-                                        {...register("password", {
-                                            required: "Password is required",
-                                            minLength: {
-                                                value: 6,
-                                                message: "Password must be at least 6 characters long",
-                                            },
-                                        })}
-                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
-                                    />
+                                    <div className="relative">
+                                        <input
+                                            type={showPassword ? "text" : "password"}
+                                            {...register("password", {
+                                                required: "Password is required",
+                                                minLength: {
+                                                    value: 6,
+                                                    message: "Password must be at least 6 characters",
+                                                },
+                                            })}
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none transition pr-10"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-900 cursor-pointer"
+                                        >
+                                            {showPassword ? <FaEyeSlash /> : <FaEye />}
+                                        </button>
+                                    </div>
                                     {errors.password && <span className="text-red-500 text-sm">{errors.password.message}</span>}
                                 </div>
                             )}
@@ -303,8 +354,6 @@ const StudentList: React.FC = () => {
                 </div >
             )}
 
-
-            {/* Delete Confirmation Modal */}
             {showDeleteModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
                     <div className="bg-white rounded-2xl w-11/12 md:w-1/3 p-8 shadow-2xl">
